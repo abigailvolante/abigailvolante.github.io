@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Airplane Seat Problem — Abigail Volante</title>
+<meta name="description" content="A puzzle about 100 airplane passengers and one lost ticket, and why the answer is 1/2 however many seats there are.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Newsreader:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+
+<style>
+  .article-body pre {
+    background: rgba(127, 127, 127, 0.12);
+    padding: 1rem 1.1rem;
+    overflow-x: auto;
+    border-radius: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    line-height: 1.55;
+  }
+  .article-body pre code { font-family: inherit; }
+  .article-body table { border-collapse: collapse; margin: 1.2rem 0; }
+  .article-body th, .article-body td {
+    border-bottom: 1px solid rgba(127, 127, 127, 0.4);
+    padding: 0.45rem 1.4rem 0.45rem 0;
+    text-align: left;
+  }
+</style>
+
+<script>
+  MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)']],
+      displayMath: [['\\[', '\\]']]
+    }
+  };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js" async></script>
+</head>
+<body>
+
+<header class="wrap article-header">
+  <a href="../index.html" class="back-link">&larr; Writing</a>
+  <p class="article-meta">November 2026</p>
+  <h1 class="article-title">The Airplane Seat Problem</h1>
+</header>
+
+<main class="wrap article-body">
+
+  <p>
+    When I was at university, I often worked as a student mentor for problem-solving sessions held at my department. Young students from visiting schools were given problem sheets to complete, and mentors guided them through, offering hints when needed. When I was new to the job, we mentors were given the problem sheets in advance, and one particular problem stood out. I struggled to wrap my head around the solution at first, because I seemed to have ended up overthinking things.
+  </p>
+
+  <h2>The problem</h2>
+
+  <blockquote>
+    <strong>The Airplane Probability Problem.</strong>
+    100 passengers board an airplane with exactly 100 seats, one at a time. Everyone has a ticket with an assigned seat number. Number the passengers 1 to 100 in the order they board, so that passenger \(k\) has been assigned seat \(k\).
+    However, the first passenger has lost their ticket and takes a random seat. Every subsequent passenger attempts to sit in their own seat, but if it is taken, they choose a seat uniformly at random from those that are still free.
+    Suppose you are the very last passenger to board. What is the probability that you get your assigned seat?
+  </blockquote>
+
+  <p>
+    At first glance, it looked like a problem that would need a lot of calculations. The first passenger could sit anywhere, and wherever they sat would change what everyone after them had to do. The number of possible scenarios seemed to grow with every passenger, so I assumed the answer would involve working through a long chain of cases.
+  </p>
+
+  <h2>Starting small</h2>
+
+  <p>
+    When a problem looks too big to handle, it often helps to shrink it. So let us start with a plane of just two seats.
+  </p>
+
+  <p>
+    Passenger 1 sits in seat 1 or seat 2, each with probability \(\tfrac{1}{2}\). If they sit in seat 1, passenger 2 gets their own seat, and if they sit in seat 2, passenger 2 does not. The probability is therefore \(\tfrac{1}{2}\).
+  </p>
+
+  <p>
+    Three seats is where it becomes more interesting. Passenger 1 chooses seat 1, 2 or 3, each with probability \(\tfrac{1}{3}\). If they choose seat 1, everyone else finds their own seat free, and passenger 3 is fine. If they choose seat 3, passenger 3 has lost their seat. And if they choose seat 2, then passenger 2 finds their seat taken and has to choose between the two free seats, 1 and 3, with equal probability. Passenger 3 is only fine if passenger 2 chooses seat 1. Putting this together,
+  </p>
+
+  <p>
+    \[
+    \frac{1}{3}\cdot 1+\frac{1}{3}\cdot\frac{1}{2}+\frac{1}{3}\cdot 0=\frac{1}{2}.
+    \]
+  </p>
+
+  <p>
+    Two different planes, and exactly the same answer. This seemed like too much of a coincidence to ignore, but checking a plane with 100 seats by hand was out of the question.
+  </p>
+
+  <h2>Asking a computer</h2>
+
+  <p>
+    So I decided to let a computer do the checking. The idea is simple: board the plane exactly as described, record whether the last passenger ends up in their own seat, and repeat this many thousands of times. If the true probability is \(p\), the proportion of successes should settle near \(p\). Here is the R code I used.
+  </p>
+
+<pre><code>board_plane &lt;- function(n) {
+  free &lt;- rep(TRUE, n)               # TRUE means the seat is still free
+  seat_taken &lt;- integer(n)
+
+  seat_taken[1] &lt;- sample.int(n, 1)  # passenger 1 sits anywhere
+  free[seat_taken[1]] &lt;- FALSE
+
+  for (k in 2:n) {
+    if (free[k]) {
+      seat_taken[k] &lt;- k             # own seat is free, so sit there
+    } else {
+      free_seats &lt;- which(free)      # otherwise pick a random free seat
+      seat_taken[k] &lt;- free_seats[sample.int(length(free_seats), 1)]
+    }
+    free[seat_taken[k]] &lt;- FALSE
+  }
+  seat_taken
+}
+
+estimate_last_gets_seat &lt;- function(n, runs = 20000) {
+  mean(replicate(runs, board_plane(n)[n] == n))
+}</code></pre>
+
+  <p>
+    I ran 20,000 boardings for each plane size:
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>Passengers</th><th>Estimated probability</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>2</td><td>0.504</td></tr>
+      <tr><td>3</td><td>0.498</td></tr>
+      <tr><td>10</td><td>0.498</td></tr>
+      <tr><td>100</td><td>0.504</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+  The full script is on <a href="https://github.com/abigailvolante/airplane-seat-problem" target="_blank" rel="noopener noreferrer">my GitHub</a>.
+</p>
+
+  <p>
+    Every estimate is close to \(0.5\). The small differences are just random variation, since with 20,000 boardings each estimate is typically within about \(0.01\) of the true value. More importantly, the size of the plane makes no visible difference.
+  </p>
+
+  <p>
+    A simulation is not a proof, of course. But it changed what I was looking for. If the answer does not depend on the number of seats, then there is no formula in \(n\) waiting to be found. There must be a reason.
+  </p>
+
+  <h2>Why is it 1/2?</h2>
+
+  <p>
+    The idea is to stop following every passenger and watch only two seats: seat 1, which belongs to the passenger who lost their ticket, and seat 100, which belongs to the last passenger. Until the very last passenger boards, nobody ends up in either of these seats except by choosing it at random.
+  </p>
+
+  <p>
+    Now think about what happens as the plane boards. Most passengers simply find their own seat free and sit down, and nothing interesting happens. The story only moves when someone finds their seat taken and has to choose at random from what is left. Whenever that happens, as long as neither seat 1 nor seat 100 has been taken, both are still free, and the passenger is exactly as likely to choose one as the other.
+  </p>
+
+  <p>
+    And the moment one of them is chosen, the question is settled. If somebody chooses seat 1, the confusion is over: every passenger who boards afterwards finds their own seat free, including the last one. If somebody chooses seat 100, the last passenger has lost their seat, and nothing that happens afterwards can give it back. Whichever of the two is chosen first decides everything, and because they are equally likely each time, each is equally likely to be the first. The probability is exactly \(\tfrac{1}{2}\).
+  </p>
+
+  <p>
+    What I like most is that the number 100 never appears in this argument. It works for any plane with at least two seats, which is exactly what the simulation was hinting at.
+  </p>
+
+
+
+
+
+</main>
+
+</body>
+</html>
