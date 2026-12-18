@@ -137,7 +137,7 @@ section:last-of-type{ border-bottom: none; }
 
 .call-number{
   font-family: var(--mono);
-  font-size: 16px;
+  font-size: 10px;
   color: var(--accent);
   letter-spacing: 0.03em;
   white-space: nowrap;
@@ -191,7 +191,7 @@ h2.section-title{
 
 .about-photo figcaption{
   font-family: var(--mono);
-  font-size: 16px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   color: var(--ink-dim);
   margin-top: 8px;
@@ -246,7 +246,7 @@ h2.section-title{
 
 .collage figcaption{
   font-family: var(--mono);
-  font-size: 16px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-dim);
@@ -305,8 +305,6 @@ h2.section-title{
 }
 
 /* ---------- Post list (Writing) ---------- */
-/* Each entry is a boxed card: call number + date, title, a short
-   excerpt, and a "Read more" link. */
 
 .post-list{
   display: grid;
@@ -328,7 +326,7 @@ h2.section-title{
 
 .post-meta .call-number{
   font-family: var(--mono);
-  font-size: 16px;
+  font-size: 14px;
   color: var(--accent);
   letter-spacing: 0.03em;
   white-space: nowrap;
@@ -336,7 +334,7 @@ h2.section-title{
 
 .post-meta time{
   font-family: var(--mono);
-  font-size: 16px;
+  font-size: 14px;
   color: var(--ink-dim);
   white-space: nowrap;
 }
@@ -515,7 +513,7 @@ footer.site-footer{
 
 .article-body figcaption{
   font-family: var(--mono);
-  font-size: 16px;
+  font-size: 12px;
   color: var(--ink-dim);
   margin-top: 10px;
   text-align: center;
